@@ -68,4 +68,36 @@ class Project extends Model
             default => 'bg-slate-500/15 text-slate-300 border-slate-500/30',
         };
     }
+
+    /** Kelompok tampilan portofolio menurut jenis karya. */
+    public static function groupOrder(): array
+    {
+        return [
+            'Pendidikan & Pembelajaran',
+            'Pemerintahan & Layanan Publik',
+            'Sistem Informasi & Administrasi',
+            'Komunitas & Pelatihan',
+            'Aplikasi Umum',
+        ];
+    }
+
+    public function groupLabel(): string
+    {
+        return match ($this->category) {
+            'Belajar', 'Game', 'Media Belajar', 'Ujian', 'Lomba' => 'Pendidikan & Pembelajaran',
+            'Sistem Pemerintah' => 'Pemerintahan & Layanan Publik',
+            'Aplikasi Sekolah', 'Administrasi' => 'Sistem Informasi & Administrasi',
+            'Pelatihan/Komunitas' => 'Komunitas & Pelatihan',
+            default => 'Aplikasi Umum',
+        };
+    }
+
+    public function imageUrl(): ?string
+    {
+        if (! $this->image) {
+            return null;
+        }
+
+        return str_starts_with($this->image, 'http') ? $this->image : asset(ltrim($this->image, '/'));
+    }
 }

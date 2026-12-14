@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\SharedFileController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +21,9 @@ Route::get('/portofolio/{slug}', [PublicController::class, 'portfolioShow'])->na
 Route::get('/aplikasi', [PublicController::class, 'apps'])->name('apps');
 Route::get('/berita', [PublicController::class, 'news'])->name('news');
 Route::get('/berita/{slug}', [PublicController::class, 'newsShow'])->name('news.show');
+Route::get('/berkas', [PublicController::class, 'files'])->name('files.index');
+Route::get('/berkas/{sharedFile}/unduh', [PublicController::class, 'download'])->name('files.download');
+Route::get('/portofolio-guru-dosen', [PublicController::class, 'layananPortofolio'])->name('layanan.portofolio');
 Route::get('/kontak', [PublicController::class, 'contact'])->name('contact');
 Route::post('/kontak', [PublicController::class, 'contactStore'])->name('contact.store');
 Route::get('/sitemap.xml', [PublicController::class, 'sitemap'])->name('sitemap');
@@ -31,6 +36,7 @@ Route::get('/dashboard', fn () => redirect()->route('admin.dashboard'))
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('projects', ProjectController::class)->except(['show']);
+    Route::resource('files', SharedFileController::class)->except(['show']);
     Route::post('posts/upload-image', [PostController::class, 'uploadImage'])->name('posts.upload-image');
     Route::resource('posts', PostController::class)->except(['show']);
     Route::post('posts/{post}/publish', [PostController::class, 'publish'])->name('posts.publish');
@@ -49,6 +55,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('pengaturan', [SettingController::class, 'index'])->name('settings.index');
     Route::post('pengaturan', [SettingController::class, 'update'])->name('settings.update');
     Route::post('pengaturan/password', [SettingController::class, 'updatePassword'])->name('settings.password');
+    Route::get('pengguna', [UserController::class, 'index'])->name('users.index');
+    Route::post('pengguna/{user}/toggle-admin', [UserController::class, 'toggleAdmin'])->name('users.toggle-admin');
+    Route::delete('pengguna/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::get('pesan', [MessageController::class, 'index'])->name('messages.index');
     Route::get('pesan/{message}', [MessageController::class, 'show'])->name('messages.show');
     Route::delete('pesan/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');

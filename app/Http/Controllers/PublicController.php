@@ -7,9 +7,11 @@ use App\Models\ContactMessage;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Setting;
+use App\Models\SharedFile;
 use App\Models\Skill;
 use App\Models\TimelineItem;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PublicController extends Controller
 {
@@ -18,6 +20,7 @@ class PublicController extends Controller
         return view('public.home', [
             'featuredApps' => Project::public()->apps()->featured()->orderBy('sort_order')->take(6)->get(),
             'latestPosts' => Post::published()->take(3)->get(),
+            'frontpageFiles' => SharedFile::visible()->orderBy('sort_order')->orderByDesc('created_at')->take(6)->get(),
             'stats' => [
                 ['value' => Setting::get('stat_teaching_years', '18'), 'label' => Setting::get('stat_teaching_label', 'Tahun Mengajar')],
                 ['value' => Setting::get('stat_apps', '12'), 'label' => Setting::get('stat_apps_label', 'Aplikasi Dibangun')],
@@ -45,8 +48,10 @@ class PublicController extends Controller
         if ($request->filled('kategori')) {
             $query->where('category', $request->kategori);
         }
+        $projects = $query->get();
         return view('public.portfolio', [
-            'projects' => $query->get(),
+            'projects' => $projects,
+            'grouped' => $this->groupProjects($projects),
             'categories' => $categories,
             'activeCategory' => $request->kategori,
         ]);
@@ -77,12 +82,24 @@ class PublicController extends Controller
                     ->orWhere('description', 'like', "%{$q}%");
             });
         }
+        $apps = $query->get();
         return view('public.apps', [
-            'apps' => $query->get(),
+            'apps' => $apps,
+            'grouped' => $this->groupProjects($apps),
             'categories' => $categories,
             'activeCategory' => $request->kategori,
             'q' => $request->q,
         ]);
+    }
+
+    /** Kelompokkan proyek menurut jenis karya, urut sesuai Project::groupOrder(). */
+    private function groupProjects($projects)
+    {
+        $byGroup = $projects->groupBy(fn ($project) => $project->groupLabel());
+
+        return collect(Project::groupOrder())
+            ->filter(fn ($group) => $byGroup->has($group))
+            ->mapWithKeys(fn ($group) => [$group => $byGroup->get($group)]);
     }
 
     public function news()
@@ -98,6 +115,48 @@ class PublicController extends Controller
         $related = Post::published()->where('id', '!=', $post->id)
             ->orderByDesc('published_at')->take(3)->get();
         return view('public.news-show', compact('post', 'related'));
+    }
+
+    public function files(Request $request)
+    {
+        $categories = SharedFile::visible()
+            ->select('category')->distinct()->orderBy('category')->pluck('category')->filter();
+        $query = SharedFile::visible()->orderBy('sort_order')->orderByDesc('created_at');
+        if ($request->filled('kategori')) {
+            $query->where('category', $request->kategori);
+        }
+        if ($request->filled('q')) {
+            $q = $request->q;
+            $query->where(function ($w) use ($q) {
+                $w->where('title', 'like', "%{$q}%")
+                    ->orWhere('description', 'like', "%{$q}%");
+            });
+        }
+        return view('public.files', [
+            'files' => $query->paginate(12)->withQueryString(),
+            'categories' => $categories,
+            'activeCategory' => $request->kategori,
+            'q' => $request->q,
+        ]);
+    }
+
+    /** Unduh berkas lewat tautan langsung. Sengaja tanpa filter tampil-di-frontpage:
+     *  berkas "tidak tampil" tetap bisa diunduh siapa pun yang punya tautannya. */
+    public function download(SharedFile $sharedFile)
+    {
+        if (! Storage::disk('local')->exists($sharedFile->file_path)) {
+            abort(404, 'Berkas tidak ditemukan di server.');
+        }
+        $sharedFile->increment('download_count');
+        return Storage::disk('local')->download($sharedFile->file_path, $sharedFile->original_name);
+    }
+
+    public function layananPortofolio()
+    {
+        return view('public.layanan-portofolio', [
+            'title' => config('layanan.title'),
+            'metaDescription' => config('layanan.meta_description'),
+        ]);
     }
 
     public function contact()

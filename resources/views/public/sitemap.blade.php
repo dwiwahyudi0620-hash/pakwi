@@ -6,6 +6,7 @@
     <url><loc>{{ url('/portofolio') }}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
     <url><loc>{{ url('/aplikasi') }}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
     <url><loc>{{ url('/berita') }}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+    <url><loc>{{ url('/portofolio-guru-dosen') }}</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
     <url><loc>{{ url('/kontak') }}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
     @foreach ($projects as $project)
     <url>

@@ -4,7 +4,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
     <p class="text-xs font-mono tracking-widest text-cyan-300 uppercase">Aplikasi</p>
     <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-white">Direktori Aplikasi</h1>
-    <p class="mt-2 text-slate-400 max-w-2xl">Semua aplikasi yang dibangun Pak Wi — untuk siswa, guru, dan sekolah. Klik untuk membuka.</p>
+    <p class="mt-2 text-slate-400 max-w-2xl">Semua aplikasi yang dibangun Pak Wi — pendidikan, pemerintahan, dan layanan publik. Klik untuk membuka.</p>
 
     <form method="GET" action="{{ route('apps') }}" class="mt-8 flex flex-col sm:flex-row gap-3">
         <input type="search" name="q" value="{{ $q }}" placeholder="Cari aplikasi…" class="flex-1 rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400">
@@ -20,12 +20,25 @@
         </div>
     @endif
 
-    <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        @forelse ($apps as $app)
-            @include('partials.project-card', ['project' => $app])
+    @if (! $activeCategory && ! $q)
+        @forelse ($grouped as $group => $groupApps)
+            <h2 class="mt-10 text-xl sm:text-2xl font-extrabold text-white">{{ $group }}</h2>
+            <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                @foreach ($groupApps as $app)
+                    @include('partials.project-card', ['project' => $app])
+                @endforeach
+            </div>
         @empty
-            <p class="text-slate-400 col-span-full">Tidak ada aplikasi yang cocok dengan pencarian.</p>
+            <p class="mt-8 text-slate-400">Belum ada aplikasi.</p>
         @endforelse
-    </div>
+    @else
+        <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            @forelse ($apps as $app)
+                @include('partials.project-card', ['project' => $app])
+            @empty
+                <p class="text-slate-400 col-span-full">Tidak ada aplikasi yang cocok dengan pencarian.</p>
+            @endforelse
+        </div>
+    @endif
 </div>
 @endsection

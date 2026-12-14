@@ -4,7 +4,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
     <p class="text-xs font-mono tracking-widest text-cyan-300 uppercase">Kontak</p>
     <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-white">Hubungi Pak Wi</h1>
-    <p class="mt-2 text-slate-400 max-w-2xl">Untuk kolaborasi, undangan, atau pertanyaan seputar aplikasi dan pembelajaran — silakan kirim pesan.</p>
+    <p class="mt-2 text-slate-400 max-w-2xl">Untuk kolaborasi, undangan, atau pertanyaan seputar aplikasi pendidikan dan non-pendidikan — silakan kirim pesan.</p>
 
     <div class="mt-10 grid lg:grid-cols-5 gap-8">
         <div class="lg:col-span-3 glass-card p-6 sm:p-8">
@@ -41,7 +41,7 @@
             <div class="glass-card p-6">
                 <h2 class="font-bold text-white mb-3">Kontak Langsung</h2>
                 <ul class="space-y-2 text-sm text-slate-300">
-                    <li>{{ setting('location', 'SMAN 2 Kota Mojokerto, Jawa Timur') }}</li>
+                    <li>{{ setting('location', 'Kota Mojokerto, Jawa Timur') }}</li>
                     @if (setting('email'))
                         <li><a class="text-cyan-300 hover:text-cyan-200" href="mailto:{{ setting('email') }}">{{ setting('email') }}</a></li>
                     @else

@@ -4,14 +4,14 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
     <p class="text-xs font-mono tracking-widest text-cyan-300 uppercase">Tentang</p>
     <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-white">Dwi Wahyudi, S.Kom., M.Pd.</h1>
-    <p class="mt-2 text-slate-400 max-w-3xl">Guru Informatika &amp; Koding dan Kecerdasan Artifisial (KKA) di SMAN 2 Kota Mojokerto — mengajar sejak 2008.</p>
+    <p class="mt-2 text-slate-400 max-w-3xl">Pengajar Koding &amp; Kecerdasan Artifisial (KKA) dan Informatika sejak 2008 — juga pengembang aplikasi pendidikan dan non-pendidikan, serta Network Engineer, Administrator, dan Designer jaringan.</p>
 
     {{-- Bio --}}
     <section class="mt-10 grid lg:grid-cols-3 gap-8">
         <div class="lg:col-span-2 glass-card p-6 sm:p-8">
             <h2 class="text-xl font-bold text-white mb-4">Bio</h2>
             <div class="prose prose-invert prose-slate max-w-none text-slate-300 leading-relaxed">
-                {!! nl2br(e(setting('about_bio', 'Dwi Wahyudi adalah guru Informatika di SMAN 2 Kota Mojokerto. Selain mengajar, ia membangun aplikasi pendidikan, sistem monitoring sekolah, dan memimpin komunitas guru informatika di Kota Mojokerto dan Jawa Timur.')) ) !!}
+                {!! nl2br(e(setting('about_bio', 'Dwi Wahyudi adalah pengajar Koding & Kecerdasan Artifisial (KKA) dan Informatika. Selain mengajar, ia membangun aplikasi pendidikan dan non-pendidikan — termasuk sistem untuk Satpol PP dan perpustakaan kota — serta memimpin komunitas guru informatika di Kota Mojokerto dan Jawa Timur.')) ) !!}
             </div>
             <h3 class="text-lg font-bold text-white mt-8 mb-3">Peran &amp; Jabatan</h3>
             <ul class="space-y-2 text-slate-300">
@@ -46,6 +46,29 @@
                     @endforelse
                 </ul>
             </div>
+        </div>
+    </section>
+
+    {{-- Networking --}}
+    <section class="mt-14">
+        <p class="text-xs font-mono tracking-widest text-cyan-300 uppercase">Networking</p>
+        <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-white">Network Engineer, Administrator &amp; Designer Jaringan</h2>
+        <p class="mt-3 text-slate-400 max-w-3xl leading-relaxed">Selain mengajar dan mengembangkan aplikasi, Dwi Wahyudi menguasai desain, konfigurasi, dan pengelolaan jaringan komputer untuk sekolah dan instansi — dari perancangan topologi sampai keamanan dan monitoringnya. Bersertifikat MTCNA dan MTCRE, serta Koordinator IT sekolah sejak 2010.</p>
+        <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            @foreach ([
+                ['🌐', 'Desain Jaringan', 'Perancangan topologi dan segmentasi jaringan sekolah/instansi: pemisahan area kelas, laboratorium, guru, dan server agar aman dan mudah dikelola.'],
+                ['📡', 'Router MikroTik', 'Konfigurasi RouterOS tingkat lanjut: OSPF, failover dua ISP, load balancing dan policy routing, queue/QoS, firewall dan NAT, DHCP per area, hotspot dan PPPoE.'],
+                ['🖥️', 'Server & Sistem Operasi', 'Administrasi server Linux (Debian, nginx, MariaDB) dan Windows Server, termasuk server Dapodik/e-Raport dan virtualisasi Proxmox.'],
+                ['🔐', 'Keamanan Jaringan', 'Pengerasan akses dari luar: pembatasan port dan layanan sensitif, penutupan DNS resolver terbuka, dan pengelolaan akses manajemen router/server.'],
+                ['📊', 'Monitoring', 'Pemantauan server dan router secara real-time — CPU, RAM, disk, trafik, OSPF, dan perangkat aktif per area — termasuk lewat aplikasi Pakwi Monitor Pro.'],
+                ['🛠️', 'Administrator Jaringan', 'Pengelolaan harian jaringan pelanggan PPPoE/hotspot dan jaringan sekolah ribuan perangkat: troubleshooting, optimasi bandwidth, dan perencanaan pengembangan.'],
+            ] as $net)
+                <article class="glass-card p-6">
+                    <p class="text-3xl" aria-hidden="true">{{ $net[0] }}</p>
+                    <h3 class="mt-3 text-lg font-bold text-white">{{ $net[1] }}</h3>
+                    <p class="mt-2 text-sm text-slate-400 leading-relaxed">{{ $net[2] }}</p>
+                </article>
+            @endforeach
         </div>
     </section>
 

@@ -14,6 +14,9 @@
             @endif
         </div>
         <h1 class="mt-4 text-3xl font-extrabold text-white">{{ $project->title }}</h1>
+        @if ($project->imageUrl())
+            <img src="{{ $project->imageUrl() }}" alt="Tangkapan layar {{ $project->title }}" class="mt-6 w-full rounded-2xl border border-white/10 object-cover object-top">
+        @endif
         <p class="mt-3 text-slate-300 leading-relaxed text-lg">{{ $project->description }}</p>
 
         @if ($project->body)

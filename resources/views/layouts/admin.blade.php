@@ -25,10 +25,12 @@
                 $nav = [
                     ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'match' => 'admin.dashboard'],
                     ['route' => 'admin.projects.index', 'label' => 'Proyek & Aplikasi', 'match' => 'admin.projects.*'],
+                    ['route' => 'admin.files.index', 'label' => 'Berkas', 'match' => 'admin.files.*'],
                     ['route' => 'admin.posts.index', 'label' => 'Berita', 'match' => 'admin.posts.*'],
                     ['route' => 'admin.ai.index', 'label' => 'Berita AI', 'match' => 'admin.ai.*'],
                     ['route' => 'admin.about.index', 'label' => 'Tentang', 'match' => 'admin.about.*'],
                     ['route' => 'admin.messages.index', 'label' => 'Pesan Masuk', 'match' => 'admin.messages.*'],
+                    ['route' => 'admin.users.index', 'label' => 'Pengguna', 'match' => 'admin.users.*'],
                     ['route' => 'admin.settings.index', 'label' => 'Pengaturan', 'match' => 'admin.settings.*'],
                 ];
             @endphp
