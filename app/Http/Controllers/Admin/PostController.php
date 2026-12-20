@@ -50,12 +50,18 @@ class PostController extends Controller
     {
         $data = $this->validated($request);
         $data['slug'] = Str::slug($data['title']);
+        if ($request->boolean('publish_after_save')) {
+            $data['status'] = 'published';
+        }
         if (($data['status'] ?? '') === 'published' && empty($data['published_at'])) {
             $data['published_at'] = now();
         }
         $post->update($data);
         PostShare::ensureFor($post);
-        return redirect()->route('admin.posts.index')->with('success', 'Berita diperbarui.');
+        $message = $data['status'] === 'published'
+            ? 'Berita disimpan dan diterbitkan, kini tampil di /berita.'
+            : 'Berita diperbarui.';
+        return redirect()->route('admin.posts.index')->with('success', $message);
     }
 
     public function destroy(Post $post)

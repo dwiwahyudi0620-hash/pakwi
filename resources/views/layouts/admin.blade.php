@@ -29,6 +29,7 @@
                     ['route' => 'admin.posts.index', 'label' => 'Berita', 'match' => 'admin.posts.*'],
                     ['route' => 'admin.ai.index', 'label' => 'Berita AI', 'match' => 'admin.ai.*'],
                     ['route' => 'admin.about.index', 'label' => 'Tentang', 'match' => 'admin.about.*'],
+                    ['route' => 'admin.jasa.index', 'label' => 'Jasa Portofolio', 'match' => 'admin.jasa.*'],
                     ['route' => 'admin.messages.index', 'label' => 'Pesan Masuk', 'match' => 'admin.messages.*'],
                     ['route' => 'admin.users.index', 'label' => 'Pengguna', 'match' => 'admin.users.*'],
                     ['route' => 'admin.settings.index', 'label' => 'Pengaturan', 'match' => 'admin.settings.*'],

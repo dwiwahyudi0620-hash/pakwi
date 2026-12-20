@@ -92,15 +92,38 @@
     </form>
 
     {{-- AI --}}
-    <form method="POST" action="{{ route('admin.settings.update') }}" class="glass-card p-6 sm:p-8 space-y-5">
+    <div class="glass-card p-6 sm:p-8 space-y-5">
+        <form method="POST" action="{{ route('admin.settings.update') }}" class="space-y-5">
         @csrf
         <input type="hidden" name="group" value="ai">
         <h2 class="text-lg font-bold text-white">Pengaturan AI (Gemini)</h2>
         @if ($aiConfigured)
-            <p class="text-sm text-emerald-300">✓ Kunci API Gemini terpasang ({{ $aiKeyHint }}). Kunci disimpan di env server, bukan di database.</p>
+            <p class="text-sm text-emerald-300">✓ API key Gemini teratur ({{ $aiKeyHint }}){{ $aiKeySource === 'env' ? ' dari konfigurasi server' : '' }}. Kunci disimpan terenkripsi dan tidak ditampilkan lagi secara utuh.</p>
         @else
-            <p class="text-sm text-amber-300">Kunci API Gemini belum diatur. Tambahkan <code class="font-mono">GEMINI_API_KEY</code> ke file .env server, lalu restart layanan.</p>
+            <p class="text-sm text-amber-300">API key Gemini belum diatur. Tempel kunci pada kolom di bawah, lalu tekan Simpan Pengaturan AI — langsung aktif tanpa restart.</p>
         @endif
+        @error('gemini_api_key')
+            <div class="rounded-xl border border-red-500/40 bg-red-500/10 text-red-200 px-4 py-3 text-sm">{{ $message }}</div>
+        @enderror
+        <div>
+            <label for="gemini_api_key" class="block text-sm font-semibold text-slate-200 mb-1.5">API Key Gemini</label>
+            <div class="flex gap-2">
+                <input id="gemini_api_key" type="password" name="gemini_api_key" value="" autocomplete="new-password" spellcheck="false"
+                    placeholder="{{ $aiConfigured ? 'Kosongkan bila tidak ingin mengganti kunci' : 'Tempel API key Gemini di sini' }}"
+                    class="flex-1 min-w-0 rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400">
+                <button type="button" id="toggle-gemini-key" aria-label="Tampilkan API key" class="shrink-0 px-4 py-3 rounded-xl border border-white/15 text-slate-200 text-sm font-semibold hover:bg-white/5">Lihat</button>
+            </div>
+            <p class="mt-2 text-xs text-slate-400">Kunci disimpan terenkripsi di database pengaturan, hanya 4 karakter terakhir yang ditampilkan sebagai penanda. Jangan kirim API key lewat chat. Kosongkan kolom ini bila tidak ingin mengubah kunci yang sudah tersimpan.</p>
+        </div>
+        <script>
+            document.getElementById('toggle-gemini-key')?.addEventListener('click', function () {
+                const input = document.getElementById('gemini_api_key');
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                this.textContent = show ? 'Sembunyi' : 'Lihat';
+                this.setAttribute('aria-label', show ? 'Sembunyikan API key' : 'Tampilkan API key');
+            });
+        </script>
         <div class="grid sm:grid-cols-3 gap-4">
             {!! $field('ai_provider', 'Provider', 'gemini') !!}
             {!! $field('ai_model', 'Model', 'gemini-2.5-flash') !!}
@@ -121,7 +144,21 @@
             </select>
         </div>
         <button class="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-bold">Simpan Pengaturan AI</button>
-    </form>
+        </form>
+        <div class="flex flex-wrap gap-3 pt-1">
+            <form method="POST" action="{{ route('admin.settings.gemini.test') }}">
+                @csrf
+                <button class="px-5 py-3 rounded-xl border border-cyan-400/40 text-cyan-200 font-bold hover:bg-cyan-400/10">Tes Koneksi Gemini</button>
+            </form>
+            @if ($aiHasStoredKey)
+                <form method="POST" action="{{ route('admin.settings.gemini.key.destroy') }}" onsubmit="return confirm('Hapus API key Gemini yang tersimpan di pengaturan? Fitur AI berhenti sampai kunci baru disimpan.')">
+                    @csrf
+                    @method('DELETE')
+                    <button class="px-5 py-3 rounded-xl border border-red-400/40 text-red-200 font-bold hover:bg-red-400/10">Hapus Kunci</button>
+                </form>
+            @endif
+        </div>
+    </div>
 
     {{-- SEO --}}
     <form method="POST" action="{{ route('admin.settings.update') }}" class="glass-card p-6 sm:p-8 space-y-5">

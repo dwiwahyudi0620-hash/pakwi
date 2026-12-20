@@ -18,7 +18,7 @@ class AiController extends Controller
         return view('admin.ai.index', [
             'configured' => GeminiService::configured(),
             'keyHint' => GeminiService::keyHint(),
-            'model' => config('services.gemini.model'),
+            'model' => GeminiService::model(),
             'generations' => AiGeneration::latest()->take(10)->get(),
         ]);
     }
@@ -43,7 +43,7 @@ class AiController extends Controller
             AiGeneration::create([
                 'topic' => $data['topic'],
                 'points' => $data['points'],
-                'model' => config('services.gemini.model'),
+                'model' => GeminiService::model(),
                 'status' => 'failed',
                 'result_summary' => $result['error'] ?? 'Gagal.',
             ]);
@@ -53,7 +53,7 @@ class AiController extends Controller
         $generation = AiGeneration::create([
             'topic' => $data['topic'],
             'points' => $data['points'],
-            'model' => config('services.gemini.model'),
+            'model' => GeminiService::model(),
             'status' => 'draft',
             'result_summary' => $result['excerpt'] ?? Str::limit(strip_tags($result['body'] ?? ''), 160),
         ]);
@@ -69,7 +69,7 @@ class AiController extends Controller
             'author' => 'Dwi Wahyudi',
             'ai_generated' => true,
             'ai_topic' => $data['topic'],
-            'ai_model' => config('services.gemini.model'),
+            'ai_model' => GeminiService::model(),
             'hashtags' => $result['hashtags'] ?? null,
         ]);
         PostShare::ensureFor($post);

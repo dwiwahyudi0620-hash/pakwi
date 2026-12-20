@@ -6,8 +6,9 @@
 |--------------------------------------------------------------------------
 |
 | Semua harga, paket, dan teks penawaran halaman /portofolio-guru-dosen
-| diatur dari berkas ini. Untuk mengubah harga, cukup ubah angka 'price'
-| (dalam rupiah, tanpa titik) lalu jalankan: php artisan config:clear
+| diatur dari berkas ini sebagai nilai awal (fallback). Harga paket dan
+| tambahan dapat diubah admin lewat dashboard /admin/jasa-portofolio;
+| nilai di database (settings) menimpa angka 'price' di berkas ini.
 |
 */
 
@@ -78,8 +79,44 @@ return [
         ],
     ],
 
+    // Versi gratis platform mandiri Pakwi Portofolio (daftar sendiri).
+    'free' => [
+        'badge' => 'VERSI GRATIS — DAFTAR SENDIRI',
+        'title' => 'Mulai gratis, tanpa kartu kredit',
+        'text' => 'Belum perlu paket jasa? Buat portofolio Anda sendiri di platform Pakwi Portofolio: daftar gratis, pilih template, alamat pakwi.my.id/p/namaanda langsung aktif, lalu edit isi sendiri dari HP. Semua fitur terbuka di versi gratis — yang dibatasi hanya jumlahnya.',
+        'points' => [
+            '2 portofolio, 3 kelas, dan 30 siswa',
+            '18 template orisinal, semuanya terbuka (tidak dikunci paket berbayar)',
+            'Alamat pakwi.my.id/p/namaanda + QR code + ekspor CV/PDF',
+            'Formulir pendaftaran siswa, jadwal kelas, presensi, dan catatan SPP',
+            'Materi terkunci khusus siswa, analitik kunjungan, dan direktori pengajar',
+            'AI Bio dengan kunci Gemini Anda sendiri + editor tim per portofolio',
+        ],
+        'comparison_title' => 'Pakwi Gratis vs layanan sejenis (gratis)',
+        'comparison' => [
+            ['label' => 'Portofolio', 'pakwi' => '2', 'other' => '1'],
+            ['label' => 'Kelas', 'pakwi' => '3', 'other' => '1'],
+            ['label' => 'Siswa', 'pakwi' => '30', 'other' => '5'],
+            ['label' => 'Template', 'pakwi' => '18 template, semua terbuka', 'other' => '17 template'],
+            ['label' => 'Alamat portofolio', 'pakwi' => 'pakwi.my.id/p/namaanda', 'other' => 'Subdomain layanan'],
+            ['label' => 'QR code & CV/PDF', 'pakwi' => 'Ada', 'other' => 'Ada'],
+            ['label' => 'Presensi & catatan SPP', 'pakwi' => 'Ada', 'other' => 'Ada'],
+            ['label' => 'Materi terkunci khusus siswa', 'pakwi' => 'Ada', 'other' => 'Tidak termasuk'],
+            ['label' => 'Analitik kunjungan', 'pakwi' => 'Ada', 'other' => 'Tidak termasuk'],
+            ['label' => 'Direktori pengajar', 'pakwi' => 'Ada (opsional)', 'other' => 'Tidak termasuk'],
+            ['label' => 'AI Bio (kunci sendiri) & editor tim', 'pakwi' => 'Ada', 'other' => 'Tidak termasuk'],
+        ],
+        'comparison_note' => 'Perbandingan berdasarkan penawaran gratis layanan sejenis yang umum ditemui per Desember 2026; fitur dan batas layanan lain dapat berubah sewaktu-waktu. Batas Pakwi Gratis di atas adalah batas yang benar-benar ditegakkan sistem.',
+        'note' => 'Paket jasa dibantu di bawah tetap tersedia bila Anda ingin dibantu pengisian konten dari CV dan memakai domain sendiri.',
+        'cta_url' => 'https://pakwi.my.id/buat-portofolio/',
+        'cta_label' => 'Buat Portofolio Gratis',
+        'demo_url' => 'https://pakwi.my.id/p/bu-sari-contoh',
+        'demo_label' => 'Lihat Demo (CONTOH)',
+    ],
+
     'packages' => [
         [
+            'slug' => 'dasar',
             'name' => 'Dasar',
             'price' => 499000,
             'period' => 'sekali bayar',
@@ -98,6 +135,7 @@ return [
             'not_included' => 'Domain sendiri dan halaman terpisah belum termasuk (bisa ditambah kapan saja).',
         ],
         [
+            'slug' => 'profesional',
             'name' => 'Profesional',
             'price' => 999000,
             'period' => 'sekali bayar',
@@ -116,6 +154,7 @@ return [
             'not_included' => 'Domain .com/.id dan versi dwibahasa tersedia sebagai tambahan.',
         ],
         [
+            'slug' => 'premium-dosen',
             'name' => 'Premium Dosen',
             'price' => 1499000,
             'period' => 'sekali bayar',
@@ -135,9 +174,9 @@ return [
     ],
 
     'addons' => [
-        ['name' => 'Domain .com (tahun pertama)', 'price' => 250000, 'note' => 'pengganti .my.id, atas nama Anda'],
-        ['name' => 'Versi dwibahasa Indonesia–Inggris', 'price' => 500000, 'note' => 'cocok untuk akademisi berjejaring internasional'],
-        ['name' => 'Halaman tambahan', 'price' => 300000, 'note' => 'per halaman, misalnya berita atau daftar karya lengkap'],
+        ['slug' => 'domain-com', 'name' => 'Domain .com (tahun pertama)', 'price' => 250000, 'note' => 'pengganti .my.id, atas nama Anda'],
+        ['slug' => 'dwibahasa', 'name' => 'Versi dwibahasa Indonesia–Inggris', 'price' => 500000, 'note' => 'cocok untuk akademisi berjejaring internasional'],
+        ['slug' => 'halaman-tambahan', 'name' => 'Halaman tambahan', 'price' => 300000, 'note' => 'per halaman, misalnya berita atau daftar karya lengkap'],
     ],
 
     'terms' => [
@@ -154,15 +193,15 @@ return [
     'roadmap' => [
         'badge' => 'SUDAH LIVE — GRATIS',
         'title' => 'Buat sendiri gratis: Pakwi Portofolio',
-        'text' => 'Sekarang Anda juga bisa membuat portofolio sendiri lewat platform Pakwi Portofolio: daftar gratis, pilih 1 dari 6 template khusus guru/dosen/tutor/trainer, alamat pakwi.my.id/p/namaanda langsung aktif, dan edit isi sendiri dari HP — tanpa perlu bisa membuat website. Saat ini semua fitur gratis.',
+        'text' => 'Sekarang Anda juga bisa membuat portofolio sendiri lewat platform Pakwi Portofolio: daftar gratis tanpa kartu kredit, pilih 1 dari 18 template khusus guru/dosen/tutor/trainer, alamat pakwi.my.id/p/namaanda langsung aktif, dan edit isi sendiri dari HP — tanpa perlu bisa membuat website. Versi gratis: 2 portofolio, 3 kelas, 30 siswa, semua fitur terbuka.',
         'points' => [
-            '6 template: Akademik, Modern, Kreatif, Minimal, Madrasah/Islami, Bimbel/Tutor',
+            '18 template orisinal, semua terbuka di versi gratis',
             'Alamat singkat pakwi.my.id/p/namaanda + QR code + ekspor CV',
             'Formulir pendaftaran siswa, jadwal kelas, presensi, dan catatan SPP',
             'Materi khusus siswa, analitik kunjungan, dan direktori pengajar',
         ],
         'note' => 'Pilih yang paling cocok: buat sendiri gratis di platform, atau paket jasa di atas bila ingin dibantu pengisian konten dari CV dan memakai domain sendiri.',
-        'cta_url' => 'https://pakwi.my.id/buat-portofolio',
+        'cta_url' => 'https://pakwi.my.id/buat-portofolio/',
         'cta_label' => 'Buat Portofolio Gratis Sekarang',
         'demo_url' => 'https://pakwi.my.id/p/bu-sari-contoh',
         'demo_label' => 'Lihat Demo (CONTOH)',
@@ -191,7 +230,7 @@ return [
         ],
         [
             'q' => 'Apakah saya bisa membuat dan mengedit portofolio sendiri?',
-            'a' => 'Bisa. Platform Pakwi Portofolio sudah live dan saat ini gratis: daftar di pakwi.my.id/buat-portofolio, pilih template, alamat pakwi.my.id/p/namaanda langsung aktif, lalu edit sendiri dari HP. Paket jasa di halaman ini untuk Anda yang ingin dibantu pengisian konten dari CV dan memakai domain sendiri.',
+            'a' => 'Bisa. Platform Pakwi Portofolio sudah live dengan versi gratis tanpa kartu kredit: 2 portofolio, 3 kelas, 30 siswa, 18 template, dan semua fitur terbuka (QR/CV, presensi/SPP, materi terkunci, analitik, direktori, AI Bio kunci sendiri, editor tim). Daftar di pakwi.my.id/buat-portofolio, pilih template, alamat pakwi.my.id/p/namaanda langsung aktif, lalu edit sendiri dari HP. Paket jasa di halaman ini untuk Anda yang ingin dibantu pengisian konten dari CV dan memakai domain sendiri.',
         ],
         [
             'q' => 'Bisakah untuk keperluan akreditasi atau kenaikan jabatan?',

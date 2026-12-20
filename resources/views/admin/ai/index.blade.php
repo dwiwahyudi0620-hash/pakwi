@@ -8,7 +8,7 @@
 
         @if (! $configured)
             <div class="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-200 px-4 py-3 text-sm">
-                <strong>Fitur AI belum aktif.</strong> Kunci API Gemini belum diatur di server (env <code class="font-mono">GEMINI_API_KEY</code>).
+                <strong>Fitur AI belum aktif.</strong> Kunci API Gemini belum diatur. Isi di <a href="{{ route('admin.settings.index') }}" class="underline font-semibold">Pengaturan → Pengaturan AI (Gemini)</a>.
                 Tambahkan kunci API di pengaturan server, atau isi lewat pengaturan situs (bila disediakan). Fitur ini tidak akan berpura-pura menghasilkan dengan AI tanpa kunci.
             </div>
         @else

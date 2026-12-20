@@ -37,13 +37,14 @@
                             <span class="text-xs text-white/50 mt-1">Foto profil belum diunggah — dapat diisi lewat Pengaturan di dashboard admin.</span>
                         </div>
                     @endif
+                    @php $heroInfoVisible = collect(hero_info_items())->where('visible', true)->values(); @endphp
+                    @if ($heroInfoVisible->isNotEmpty())
                     <div class="mt-5 space-y-2 text-sm">
-                        <div class="flex justify-between border-b border-white/5 pb-2"><span class="text-slate-400">Bidang</span><span class="text-white font-semibold">KKA &amp; Informatika</span></div>
-                        <div class="flex justify-between border-b border-white/5 pb-2"><span class="text-slate-400">Sejak</span><span class="text-white font-semibold">2008</span></div>
-                        <div class="flex justify-between border-b border-white/5 pb-2"><span class="text-slate-400">Pendidikan</span><span class="text-white font-semibold">S2 Pendidikan Bisnis FEB UM</span></div>
-                        <div class="flex justify-between border-b border-white/5 pb-2"><span class="text-slate-400">Predikat S2</span><span class="text-amber-400 font-semibold">Wisudawan Terbaik · IPK 4,00</span></div>
-                    <div class="flex justify-between"><span class="text-slate-400">Networking</span><span class="text-white font-semibold">MTCNA · MTCRE</span></div>
+                        @foreach ($heroInfoVisible as $info)
+                        <div class="flex justify-between gap-4 {{ ! $loop->last ? 'border-b border-white/5 pb-2' : '' }}"><span class="text-slate-400 shrink-0">{{ $info['label'] }}</span><span class="{{ $info['highlight'] ? 'text-amber-400' : 'text-white' }} font-semibold text-right">{{ $info['value'] }}</span></div>
+                        @endforeach
                     </div>
+                    @endif
                 </div>
             </div>
         </div>

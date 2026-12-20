@@ -21,10 +21,15 @@ class SettingController extends Controller
 
     public function index()
     {
+        $settings = Setting::allAsArray();
+        unset($settings[GeminiService::KEY_SETTING]);
+
         return view('admin.settings.index', [
-            'settings' => Setting::allAsArray(),
+            'settings' => $settings,
             'aiConfigured' => GeminiService::configured(),
             'aiKeyHint' => GeminiService::keyHint(),
+            'aiKeySource' => GeminiService::keySource(),
+            'aiHasStoredKey' => GeminiService::hasStoredKey(),
         ]);
     }
 
@@ -32,8 +37,23 @@ class SettingController extends Controller
     {
         $group = $request->input('group', 'site');
         $keys = $this->fields[$group] ?? [];
+
+        if ($group === 'ai') {
+            $request->validate([
+                'gemini_api_key' => ['nullable', 'string', 'min:20', 'max:200', 'regex:/^\S+$/'],
+            ], [
+                'gemini_api_key.min' => 'API key Gemini tampak terlalu pendek. Periksa kembali kunci yang ditempel.',
+                'gemini_api_key.regex' => 'API key Gemini tidak boleh mengandung spasi. Tempel kunci saja, tanpa teks lain.',
+            ]);
+        }
+
         foreach ($keys as $key) {
             Setting::set($key, $request->input($key), $group);
+        }
+
+        // Kolom kunci kosong = kunci lama tidak diubah.
+        if ($group === 'ai' && filled($request->input('gemini_api_key'))) {
+            GeminiService::saveKey((string) $request->input('gemini_api_key'));
         }
 
         // Saklar auto-post (disimpan; posting otomatis butuh kredensial — lihat catatan di UI)
@@ -44,6 +64,20 @@ class SettingController extends Controller
         }
 
         return back()->with('success', 'Pengaturan disimpan.');
+    }
+
+    public function testGemini()
+    {
+        $result = GeminiService::testConnection();
+
+        return back()->with($result['ok'] ? 'success' : 'error', $result['message']);
+    }
+
+    public function deleteGeminiKey()
+    {
+        GeminiService::deleteStoredKey();
+
+        return back()->with('success', 'API key Gemini yang tersimpan di pengaturan telah dihapus.');
     }
 
     public function updatePassword(Request $request)

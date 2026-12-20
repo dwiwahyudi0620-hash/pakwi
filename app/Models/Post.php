@@ -88,10 +88,20 @@ class Post extends Model
     public function setBodyAttribute($value): void
     {
         $value = (string) $value;
-        if (preg_match('/<[a-z][\s>]/i', $value)) {
+        if (static::looksLikeHtml($value)) {
             $value = static::sanitizeHtml($value);
         }
         $this->attributes['body'] = $value;
+    }
+
+    /**
+     * Apakah isi mengandung tag HTML sungguhan (mis. <div>, <br>, <strong>,
+     * <a href="...">)? Pola lama hanya mengenali tag satu huruf, sehingga
+     * <div>/<br> dari editor dianggap teks biasa dan tampil literal.
+     */
+    public static function looksLikeHtml(string $value): bool
+    {
+        return (bool) preg_match('/<\/?[a-z][a-z0-9]*(\s[^>]*)?\/?>/i', $value);
     }
 
     /**
@@ -102,10 +112,65 @@ class Post extends Model
     public function renderedBody(): string
     {
         $body = (string) ($this->body ?? '');
-        if (preg_match('/<[a-z][\s>]/i', $body)) {
-            return static::sanitizeHtml($body);
+        if (static::looksLikeHtml($body)) {
+            return static::linkifyHtml(static::sanitizeHtml($body));
         }
-        return nl2br(e($body));
+        return static::linkifyHtml(nl2br(e($body)));
+    }
+
+    /**
+     * Ubah URL polos (https://...) di teks menjadi tautan yang bisa diklik.
+     * Hanya menyentuh simpul teks di luar <a>/<code>/<pre>, jadi HTML yang
+     * sudah dibersihkan tidak rusak dan tidak membuka celah XSS.
+     */
+    public static function linkifyHtml(string $html): string
+    {
+        if (! str_contains($html, 'http')) {
+            return $html;
+        }
+
+        $dom = new \DOMDocument();
+        libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="utf-8" ?>' . $html, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        libxml_clear_errors();
+
+        $xpath = new \DOMXPath($dom);
+        $textNodes = iterator_to_array($xpath->query('//text()[not(ancestor::a) and not(ancestor::code) and not(ancestor::pre)]'));
+        foreach ($textNodes as $node) {
+            $text = $node->nodeValue;
+            if (! preg_match('/https?:\/\/[^\s<>"\']+/', $text)) {
+                continue;
+            }
+            $fragment = $dom->createDocumentFragment();
+            $parts = preg_split('/(https?:\/\/[^\s<>"\']+)/', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+            foreach ($parts as $part) {
+                if ($part === '') {
+                    continue;
+                }
+                if (preg_match('/^https?:\/\//', $part)) {
+                    // Tanda baca di akhir kalimat bukan bagian URL.
+                    $trailing = '';
+                    while ($part !== '' && str_contains('.,;:!?)', substr($part, -1))) {
+                        $trailing = substr($part, -1) . $trailing;
+                        $part = substr($part, 0, -1);
+                    }
+                    $a = $dom->createElement('a');
+                    $a->setAttribute('href', $part);
+                    $a->setAttribute('rel', 'noopener');
+                    $a->appendChild($dom->createTextNode($part));
+                    $fragment->appendChild($a);
+                    if ($trailing !== '') {
+                        $fragment->appendChild($dom->createTextNode($trailing));
+                    }
+                } else {
+                    $fragment->appendChild($dom->createTextNode($part));
+                }
+            }
+            $node->parentNode->replaceChild($fragment, $node);
+        }
+
+        $out = preg_replace('/^<\?xml[^?]*\?>\s*/', '', (string) $dom->saveHTML());
+        return trim((string) $out);
     }
 
     /**
@@ -172,7 +237,7 @@ class Post extends Model
                     $ok = str_starts_with($lower, 'http://') || str_starts_with($lower, 'https://')
                         || str_starts_with($lower, '/') || str_starts_with($lower, '#')
                         || str_starts_with($lower, 'mailto:') || str_starts_with($lower, 'tel:')
-                        || ($tag === 'img' && str_starts_with($lower, 'data:image/'));
+                        || ($tag === 'img' && preg_match('/^data:image\/(png|jpe?g|gif|webp);/', $lower));
                     if (! $ok) {
                         $toRemove[] = $attr->nodeName;
                     }

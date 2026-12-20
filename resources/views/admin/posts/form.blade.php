@@ -73,7 +73,7 @@
             <div class="flex flex-wrap gap-3 pt-2">
                 <button class="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-bold hover:opacity-90 transition">Simpan</button>
                 @if ($post->exists && $post->status !== 'published')
-                    <button type="submit" formaction="{{ route('admin.posts.publish', $post) }}" formmethod="POST" class="px-6 py-3 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-500 transition">Simpan &amp; Terbitkan</button>
+                    <button type="submit" name="publish_after_save" value="1" class="px-6 py-3 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-500 transition">Simpan &amp; Terbitkan</button>
                 @endif
                 <a href="{{ route('admin.posts.index') }}" class="px-6 py-3 rounded-xl glass font-semibold text-slate-200">Kembali</a>
             </div>

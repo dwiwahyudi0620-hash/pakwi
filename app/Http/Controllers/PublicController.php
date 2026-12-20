@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\SharedFile;
 use App\Models\Skill;
 use App\Models\TimelineItem;
+use App\Services\LayananPricing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -151,11 +152,15 @@ class PublicController extends Controller
         return Storage::disk('local')->download($sharedFile->file_path, $sharedFile->original_name);
     }
 
-    public function layananPortofolio()
+    public function layananPortofolio(Request $request)
     {
         return view('public.layanan-portofolio', [
             'title' => config('layanan.title'),
             'metaDescription' => config('layanan.meta_description'),
+            // Harga efektif: settings (dashboard admin) menimpa config/layanan.php.
+            'packages' => LayananPricing::packages(),
+            'addons' => LayananPricing::addons(),
+            'selectedPackage' => old('package', $request->query('paket')),
         ]);
     }
 
