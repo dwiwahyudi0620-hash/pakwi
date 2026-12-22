@@ -88,8 +88,7 @@ class SharedFileTest extends TestCase
             'title' => 'Baru', 'file' => $baru, 'sort_order' => 0,
         ])->assertRedirect(route('admin.files.index'));
         Storage::disk('local')->assertMissing('shared-files/lama.txt');
-        $record->refresh(); // judul berubah -> slug ikut berubah, muat ulang sebelum dipakai lagi
-        $this->assertSame('baru.pdf', $record->original_name);
+        $this->assertSame('baru.pdf', $record->fresh()->original_name);
 
         $this->actingAs($admin)->delete(route('admin.files.destroy', $record))
             ->assertRedirect(route('admin.files.index'));

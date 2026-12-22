@@ -84,7 +84,7 @@ class Project extends Model
     public function groupLabel(): string
     {
         return match ($this->category) {
-            'Belajar', 'Game', 'Media Belajar', 'Ujian', 'Lomba' => 'Pendidikan & Pembelajaran',
+            'Belajar', 'Game', 'Media Belajar', 'Ujian', 'Lomba', 'Perpustakaan' => 'Pendidikan & Pembelajaran',
             'Sistem Pemerintah' => 'Pemerintahan & Layanan Publik',
             'Aplikasi Sekolah', 'Administrasi' => 'Sistem Informasi & Administrasi',
             'Pelatihan/Komunitas' => 'Komunitas & Pelatihan',
